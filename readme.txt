@@ -2,9 +2,9 @@
 Contributors: m0r3z
 Tags: woocommerce, product filter, layered nav, filters, ajax
 Requires at least: 6.3
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.6.0
+Stable tag: 1.6.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -48,6 +48,9 @@ Development happens publicly on GitHub: https://github.com/m0r3z/mrz-product-fil
 4. Enable automatic display on the shop / archives, or copy the shortcode into a page.
 
 == Changelog ==
+
+= 1.6.1 =
+* Tested up to WordPress 7.2. No code change.
 
 = 1.6.0 =
 * Changed: filters placed above the shop are now displayed as compact pills with dropdown menus, on desktop and mobile. The left column layout is unchanged.
