@@ -15,7 +15,6 @@ final class CPT {
 		add_action( 'init', array( $this, 'register_post_type' ) );
 		add_filter( 'manage_' . MRZPFE_CPT . '_posts_columns', array( $this, 'columns' ) );
 		add_action( 'manage_' . MRZPFE_CPT . '_posts_custom_column', array( $this, 'column_content' ), 10, 2 );
-		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_menu_icon_style' ) );
 	}
 
 	public function register_post_type() {
@@ -44,7 +43,7 @@ final class CPT {
 			'show_in_nav_menus'  => false,
 			'show_in_admin_bar'  => false,
 			'show_in_rest'       => false,
-			'menu_icon'          => 'none',
+			'menu_icon'          => $this->get_menu_icon(),
 			'menu_position'      => 90,
 			'capability_type'    => 'post',
 			'map_meta_cap'       => true,
@@ -59,25 +58,16 @@ final class CPT {
 	}
 
 	/**
-	 * Injecte l'icône du menu via CSS mask-image (couleur conforme au thème admin).
+	 * Icône SVG du menu en data URI : WordPress la recolore selon le schéma admin.
+	 * Gris par défaut dans le fichier encodé, pour éviter un flash noir au chargement.
 	 */
-	public function enqueue_menu_icon_style() {
-		$handle = 'mrz-product-filter-exp-menu-icon';
-		wp_register_style( $handle, false, array(), MRZPFE_VERSION );
-		wp_enqueue_style( $handle );
-
-		$url = esc_url( MRZPFE_URL . 'assets/menu-icon.svg?ver=' . MRZPFE_VERSION );
-		$sel = '#adminmenu li.menu-top[id*="' . MRZPFE_CPT . '"]';
-
-		$css  = $sel . ' .wp-menu-image{background:none!important;background-color:rgba(240,246,252,.6)!important;';
-		$css .= '-webkit-mask:url(\'' . $url . '\') no-repeat 9px 7px/20px;mask:url(\'' . $url . '\') no-repeat 9px 7px/20px;}';
-		$css .= $sel . ' .wp-menu-image::before{display:none;}';
-		$css .= $sel . ':hover .wp-menu-image,';
-		$css .= $sel . '.wp-has-current-submenu .wp-menu-image,';
-		$css .= $sel . '.current .wp-menu-image,';
-		$css .= $sel . '.wp-menu-open .wp-menu-image{background-color:#fff!important;}';
-
-		wp_add_inline_style( $handle, $css );
+	private function get_menu_icon() {
+		$svg = file_get_contents( MRZPFE_DIR . 'assets/menu-icon.svg' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- fichier local du plugin.
+		if ( ! $svg ) {
+			return 'none';
+		}
+		$svg = str_replace( 'fill="black"', 'fill="#a7aaad"', $svg );
+		return 'data:image/svg+xml;base64,' . base64_encode( $svg ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_encode -- format attendu par menu_icon.
 	}
 
 	public function columns( $columns ) {
